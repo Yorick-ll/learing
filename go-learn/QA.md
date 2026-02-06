@@ -27,3 +27,32 @@ Goroutine的执行依赖线程
 6. 如何声明一个goroutine
 go func(){}()
 go 关键字 + 函数
+
+7. go执行顺序问题
+    1. 普通代码，同一个goroutine 顺序执行
+    2. 多个goroutine 值要用了Go关键字，执行顺序由调度器决定，执行顺序不一样
+
+    如何保证顺序
+      a. 用channel做信号,保证A先做完再到B
+      done := make(chan struct{})
+
+      go func(){
+        close(done) 通知A完成
+      }()
+      <- done 等A完成
+        // B
+
+        b. 用waitgrloup 等全部完成 不保证谁先，只保证都结束
+
+        var wg sync.WaitGroup
+        wg.Add(2)
+
+        go func(){defer wg.Done() }()
+        go func(){defer wg.Done() }()
+
+        wg.Wait()
+
+8. waitgroup
+    让协程等待一组协程都执行完再继续往下走
+    defer 把代码延迟执行，等当前函数快要返回时在执行
+    
